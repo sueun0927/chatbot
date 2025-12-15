@@ -17,3 +17,31 @@ A simple Streamlit app that shows how to build a chatbot using OpenAI's GPT-3.5.
    ```
    $ streamlit run streamlit_app.py
    ```
+
+Notes
+ - Add your OpenAI API key to `.streamlit/secrets.toml` with the key `OPENAI_API_KEY`. Example:
+
+```toml
+# .streamlit/secrets.toml
+OPENAI_API_KEY="sk-REPLACE_WITH_YOUR_KEY"
+```
+
+- Or set an environment variable `OPENAI_API_KEY` before running the app:
+
+```bash
+export OPENAI_API_KEY="sk-..."
+streamlit run streamlit_app.py
+```
+
+- The app uses `gpt-4o-mini` via the official OpenAI Python client. You can adjust response `temperature` and `max_tokens` from the sidebar.
+
+- **Security:** Never commit your actual API key to the repository. Keep it in `.streamlit/secrets.toml` (ignored by Streamlit) or use environment variables.
+
+Validation helper
+ - A small script to validate the assistant JSON parsing logic is provided at `scripts/validate_parsing.py`.
+    Run it with:
+
+```bash
+python scripts/validate_parsing.py
+```
+ It prints whether the sample assistant output is parsed correctly and shows parsed fields.
