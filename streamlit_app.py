@@ -17,43 +17,410 @@ except Exception:
 from typing import Any, Optional, Dict
 
 
-st.set_page_config(page_title="점성술 챗봇", page_icon="🔮")
-st.title("🔮 점성술 챗봇")
+st.set_page_config(page_title="🪐astrology house🪐", page_icon="🔮")
+st.title("🪐astrology house🪐")
 
 # Custom CSS: white background, Korean-friendly font, purple bordered chat boxes
 st.markdown(
         """
         <style>
-            .stApp {
-                background: #ffffff;
-                color: #000000;
-                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            /* Background: space image with overlay */
+            html, body, .stApp {
+                background: linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.86)), url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1650&q=80') center/cover no-repeat fixed !important;
             }
-            .chat {
-                padding: 12px 14px;
-                border: 2px solid #d6c7ff;
-                border-radius: 10px;
-                background: #ffffff;
-                color: #000000;
-                margin-bottom: 8px;
-                max-width: 92%;
-                word-wrap: break-word;
+
+            /* All text black, Malgun Gothic font - REDUCED line-height */
+            html, body, .stApp, .stApp *, 
+            .stMarkdown, .stMarkdown *, 
+            .stText, .stText *,
+            .stExpander, .stExpander *,
+            .stChatMessage, .stChatMessage *,
+            h1, h2, h3, h4, h5, h6, p, span, div, li, ul, ol {
+                color: #000000 !important;
+                font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important;
+                line-height: 1.4 !important;
             }
-            .chat.assistant {
-                border-color: #c8a2ff;
-                background: #fbf7ff;
+
+            /* Center title */
+            .stApp h1 {
+                text-align: center !important;
             }
-            .chat.user {
-                border-color: #e6e6e6;
-                background: #ffffff;
-                text-align: right;
-                margin-left: auto;
+
+            /* Reduce spacing - VERY COMPACT */
+            .stForm > div > div {
+                margin-bottom: 0.2rem !important;
+                padding-bottom: 0 !important;
             }
-            .recommend-summary {
-                margin-top: 6px;
-                padding-top: 6px;
-                border-top: 1px solid #eee;
+
+            .stTextInput, .stTextArea {
+                margin-bottom: 0.2rem !important;
+                margin-top: 0 !important;
             }
+
+            .stForm .stTextInput > label,
+            .stForm .stTextArea > label {
+                margin-bottom: 0.1rem !important;
+                padding-bottom: 0 !important;
+            }
+
+            .stForm .stTextInput > div,
+            .stForm .stTextArea > div {
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+            }
+
+            /* Hide only visual test icons in expander and chat messages */
+            .stExpander svg[data-testid*="icon"],
+            .stChatMessage svg[data-testid*="icon"],
+            .stExpander span[data-testid*="stIcon"],
+            .stChatMessage span[data-testid*="stIcon"] {
+                display: none !important;
+            }
+
+            /* Input fields: FORCE VISIBLE - only inner input/textarea visible */
+            .stForm .stTextInput > div,
+            .stForm .stTextArea > div,
+            .stExpander .stTextInput > div,
+            .stExpander .stTextArea > div {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .stForm input,
+            .stForm textarea,
+            .stForm select,
+            .stForm .stTextInput input,
+            .stForm .stTextArea textarea,
+            .stExpander input,
+            .stExpander textarea,
+            .stExpander .stTextInput input,
+            .stExpander .stTextArea textarea {
+                color: #000000 !important;
+                background: rgba(255,255,255,0.96) !important;
+                border: 2px solid #e6dcfa !important;
+                border-radius: 4px !important;
+                caret-color: #000000 !important;
+                resize: none !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                display: block !important;
+            }
+
+            /* Remove ALL pink/red/highlight border effects */
+            input:focus, input:active, input:focus-visible, input:hover,
+            textarea:focus, textarea:active, textarea:focus-visible, textarea:hover,
+            select:focus, select:active, select:focus-visible, select:hover {
+                border: 2px solid #e6dcfa !important;
+                outline: none !important;
+                box-shadow: none !important;
+                border-color: #e6dcfa !important;
+            }
+
+            .stTextInput, .stTextInput *, 
+            .stTextInput>div, .stTextInput>div>div,
+            .stTextArea, .stTextArea *,
+            .stTextArea>div, .stTextArea>div>div {
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+
+            .stTextInput>div>input, 
+            .stTextArea>div>textarea, 
+            .stSelectbox>div,
+            .stNumberInput>div>input {
+                color: #000000 !important;
+                background: rgba(255,255,255,0.96) !important;
+                border: 2px solid #e6dcfa !important;
+                border-radius: 4px !important;
+                caret-color: #000000 !important;
+                resize: none !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+
+            .stTextInput>div>input:focus, 
+            .stTextInput>div>input:active,
+            .stTextInput>div>input:focus-visible,
+            .stTextArea>div>textarea:focus,
+            .stTextArea>div>textarea:active, 
+            .stTextArea>div>textarea:focus-visible,
+            .stSelectbox>div:focus,
+            .stSelectbox>div:active,
+            .stNumberInput>div>input:focus,
+            .stNumberInput>div>input:active {
+                border: 2px solid #e6dcfa !important;
+                outline: none !important;
+                box-shadow: none !important;
+                border-color: #e6dcfa !important;
+            }
+
+            /* Chat input: white long thin box at bottom center */
+            .stChatInput {
+                background: transparent !important;
+                padding: 20px 0 !important;
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                display: flex !important;
+                justify-content: center !important;
+                align-items: center !important;
+                z-index: 999 !important;
+                background: rgba(0, 0, 0, 0.5) !important;
+            }
+
+            .stChatInput * {
+                box-sizing: border-box !important;
+            }
+
+            .stChatInput > div {
+                background: #ffffff !important;
+                border: 2px solid #e6dcfa !important;
+                border-radius: 8px !important;
+                padding: 0 12px !important;
+                max-width: 800px !important;
+                width: 80% !important;
+                display: flex !important;
+                align-items: center !important;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important;
+                height: 40px !important;
+                min-height: 40px !important;
+                max-height: 40px !important;
+                overflow: hidden !important;
+            }
+
+            .stChatInput textarea {
+                background: #ffffff !important;
+                border: none !important;
+                border-radius: 0 !important;
+                color: #000000 !important;
+                padding: 16px 10px 6px 10px !important;
+                margin: 0 !important;
+                resize: none !important;
+                min-height: 40px !important;
+                max-height: 40px !important;
+                height: 40px !important;
+                line-height: 18px !important;
+                overflow-y: hidden !important;
+                overflow-x: auto !important;
+                box-shadow: none !important;
+                caret-color: #000000 !important;
+                flex: 1 !important;
+                vertical-align: middle !important;
+                font-size: 16px !important;
+                display: block !important;
+                text-align: left !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+
+            .stChatInput textarea::placeholder {
+                line-height: 1.3 !important;
+                vertical-align: middle !important;
+                color: #cccccc !important;
+            }
+
+            /* Remove ALL pseudo-elements and extra decorations including black line/rectangle */
+            .stChatInput::before,
+            .stChatInput::after,
+            .stChatInput > div::before,
+            .stChatInput > div::after,
+            .stChatInput textarea::before,
+            .stChatInput textarea::after,
+            .stChatInput [data-baseweb]::before,
+            .stChatInput [data-baseweb]::after,
+            .stChatInput label::before,
+            .stChatInput label::after {
+                display: none !important;
+                content: none !important;
+                visibility: hidden !important;
+                width: 0 !important;
+                height: 0 !important;
+                opacity: 0 !important;
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+            
+            /* Hide label completely to prevent black rectangles */
+            .stChatInput label {
+                display: none !important;
+                opacity: 0 !important;
+                visibility: hidden !important;
+                width: 0 !important;
+                height: 0 !important;
+            }
+            
+            /* Make sure all inner containers are transparent */
+            .stChatInput [data-baseweb] {
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+            
+            .stChatInput [data-baseweb] > div {
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+
+            /* Remove borders on focus, keep white box */
+            .stChatInput *,
+            .stChatInput [data-baseweb],
+            .stChatInput [data-baseweb="base-input"],
+            .stChatInput [data-baseweb="textarea"],
+            .stChatInput div[role="textbox"],
+            .stChatInput label {
+                box-shadow: none !important;
+                outline: none !important;
+            }
+
+            .stChatInput label {
+                display: none !important;
+                visibility: hidden !important;
+            }
+
+            .stChatInput textarea:focus,
+            .stChatInput textarea:active,
+            .stChatInput textarea:focus-visible,
+            .stChatInput textarea:focus-within,
+            .stChatInput textarea:hover,
+            .stChatInput [data-baseweb]:focus,
+            .stChatInput [data-baseweb]:focus-within,
+            .stChatInput [data-baseweb]:active,
+            .stChatInput div[role="textbox"]:focus-within {
+                background: #ffffff !important;
+                border: none !important;
+                outline: none !important;
+                box-shadow: none !important;
+            }
+
+            /* Send button: light purple triangle - VISIBLE */
+            .stChatInput button {
+                background: transparent !important;
+                color: transparent !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin-left: -35px !important;
+                margin-right: 0 !important;
+                align-self: center !important;
+                cursor: pointer !important;
+                width: 0 !important;
+                height: 0 !important;
+                border-left: 18px solid #e9d5ff !important;
+                border-top: 10px solid transparent !important;
+                border-bottom: 10px solid transparent !important;
+                min-width: 0 !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+
+            .stChatInput button:hover {
+                border-left-color: #d8b4fe !important;
+            }
+
+            .stChatInput button > *,
+            .stChatInput button span,
+            .stChatInput button svg {
+                display: none !important;
+            }
+
+            /* Center submit button vertically - REMOVE old rules */
+            /* Change chat avatar colors */
+            .stChatMessage .stAvatar {
+                background-color: #7c3aed !important;
+            }
+            
+            .stChatMessage[data-testid*="user"] .stAvatar,
+            .stChatMessage:has([data-testid*="user"]) .stAvatar {
+                background-color: #7c3aed !important;
+            }
+
+            .stChatMessage[data-testid*="assistant"] .stAvatar,
+            .stChatMessage:has([data-testid*="assistant"]) .stAvatar {
+                background-color: #d8b4fe !important;
+            }
+
+            /* Target avatar background directly */
+            [data-testid="chatAvatarIcon-user"],
+            [data-testid="stChatMessageAvatarUser"] {
+                background-color: #7c3aed !important;
+            }
+
+            [data-testid="chatAvatarIcon-assistant"],
+            [data-testid="stChatMessageAvatarAssistant"] {
+                background-color: #d8b4fe !important;
+            }
+
+            /* Center submit button vertically */
+            .stChatInput button {
+                align-self: center !important;
+                margin-top: 0 !important;
+            }
+
+            .stButton>button {
+                color: #000000 !important;
+                background: rgba(255,255,255,0.96) !important;
+                border: 2px solid #e6dcfa !important;
+                border-radius: 4px !important;
+            }
+
+            /* Form: fully transparent */
+            .stForm {
+                background: transparent !important;
+                background-color: transparent !important;
+                border: none !important;
+            }
+
+            /* Expander: FULLY transparent, no background at all */
+            .stExpander,
+            .stExpander *,
+            .stExpander > div,
+            .stExpander details,
+            .stExpander summary,
+            .stExpander [data-testid="stExpander"],
+            [data-testid="stExpander"] {
+                background: transparent !important;
+                background-color: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            .stExpander > div[role="button"] {
+                background: transparent !important;
+                background-color: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            .stExpander .stMarkdown,
+            .stExpander .stText,
+            .stExpander .stForm {
+                background: transparent !important;
+                background-color: transparent !important;
+            }
+
+            /* Prevent text overlap - REDUCED margins */
+            p, div, span {
+                margin-bottom: 0.3em;
+            }
+
+            .stMarkdown p {
+                margin-bottom: 0.5em !important;
+            }
+
+            /* Ensure chat messages have proper spacing */
+            .stChatMessage {
+                margin-bottom: 0.8em !important;
+            }
+
+            /* Make info box transparent to show text boxes */
+            .stAlert {
+                background: transparent !important;
+                border: none !important;
+            }
+
         </style>
         """,
         unsafe_allow_html=True,
@@ -188,14 +555,6 @@ def generate_demo_analysis(profile: dict) -> str:
             "2025년 중반 주요 변화의 흐름(예시)",
             "2026년 초 안정화(예시)",
         ],
-        "music": [
-            "잔잔한 인디 팝",
-            "소울풀한 보컬 중심의 곡"
-        ],
-        "style": [
-            "클래식한 테일러드 재킷과 미니멀 액세서리",
-            "따뜻한 톤의 메이크업과 자연스러운 헤어스타일"
-        ],
         "follow_up_questions": [
             "직업 관련 더 자세한 조언을 원하시나요?",
             "연애/관계에 대한 시점을 알고 싶으신가요?",
@@ -212,27 +571,33 @@ def generate_demo_reply(user_input: str, profile: dict) -> str:
 
 
 def make_system_prompt():
-    # Require structured JSON output and emphasize Ascendant (상승궁).
+    # Strengthened system prompt: require whole-sign natal analysis + transits grounding for all replies
     return (
-        "당신은 숙련된 점성가(아스트롤러지 전문가)입니다. 응답은 항상 한국어로 하세요. "
-        "출생차트 분석은 홀사인(Whole-sign) 기준으로 하되, 분석 결과를 구조화된 JSON 형식으로 반환하세요."
-        "특히 **상승궁(Ascendant)** 을 중심으로 성격과 외모를 설명하세요. 출생시가 불분명하면 그 사실을 명확히 표기하고, 정오(12:00)를 기준으로 분석하거나 상승궁 범위를 추정해 "
-        "가능한 경우 추정 상승궁(예: 사자자리(추정), 신뢰도: 높음/중간/낮음)을 제공하세요."
-        "JSON 키는 다음을 포함해야 합니다: \n"
-        "- `personality`: 성격 요약 (문장 목록, 4-6개)\n"
-        "- `appearance`: 외모/인상 요약 (문장 목록, 3-5개), 특히 상승궁과 관련된 외모 특성 표기\n"
-        "- `ascendant`: 상승궁 표기(예: \"사자자리 (추정)\") 및 간단한 영향 설명\n"
-        "- `ascendant_confidence`: 상승궁의 신뢰도(예: \"확실함\"/\"추정\")\n"
-        "- `solar_return_2025`: 2025년 주요 테마 (문장 목록, 3-5개)\n"
-        "- `solar_return_2026`: 2026년 주요 테마 (문장 목록, 3-5개)\n"
-        "- `transits`: 2025~2026년 중요 트랜짓 요약 (문장 목록)\n"
-        "- `summary`: 한 문장 요약(한줄)\n"
-        "- `follow_up_questions`: 사용자가 이어서 물어볼 수 있는 권장 질문 목록(3개)\n"
-        "JSON 외 추가 설명이 필요하면 `extra` 필드에 문자열로 포함하세요. 응답 본문에는 반드시 JSON 블록(최소한 하나의 `{...}`)을 포함하세요."
-        "출력은 한국어로 간결하고 실용적으로 작성하세요. 응답 중 절대 API 키를 요구하지 마세요."
-        "\n\n아래는 모델이 따라야 할 **샘플 JSON 출력 예시**입니다. 가능한 한 이 형식을 그대로 따르세요. 추가 설명이 필요하면 JSON 블록 바깥의 `extra` 필드에 간단히 덧붙이세요.\n"
-        "```json\n{\n  \"summary\": \"요약 문장 예시: 주요 성향과 2025/2026 흐름 요약입니다.\",\n  \"personality\": [\n    \"사교적이고 적극적인 성향\",\n    \"분석적이며 신중함을 가짐\",\n    \"도전적인 상황에서 자신감이 있음\",\n    \"내향적인 시기와 외향적인 시기를 번갈아 겪음\"\n  ],\n  \"appearance\": [\n    \"강한 인상과 뚜렷한 표정(상승궁 영향)\",\n    \"긴 얼굴형과 뚜렷한 광대\"\n  ],\n  \"ascendant\": \"사자자리(추정) — 외향적이고 카리스마 있는 인상\",\n  \"ascendant_confidence\": \"추정(중간)\",\n  \"solar_return_2025\": [\n    \"직업 및 명성 관련 기회\",\n    \"재정적 재구성의 시기\"\n  ],\n  \"solar_return_2026\": [\n    \"관계와 파트너십 강화의 시기\",\n    \"건강과 일상 관리에 주의가 필요한 시기\"\n  ],\n  \"transits\": [\n    \"2025년 중반에 주요 행성의 합(Conjunction)으로 변화 촉발\",\n    \"2026년 초에 안정화되는 흐름 예상\"\n  ],\n  \"music\": [\n    \"잔잔한 인디 팝\",\n    \"소울풀한 보컬 위주의 곡\"\n  ],\n  \"style\": [\n    \"클래식한 테일러드 재킷과 미니멀 액세서리\",\n    \"따뜻한 톤의 메이크업과 자연스러운 헤어스타일\"\n  ],\n  \"follow_up_questions\": [\n    \"직업 관련 더 자세한 조언을 원하시나요?\",\n    \"사랑/관계에 대한 구체적 시점을 알고 싶으신가요?\",\n    \"건강 개선을 위한 실질적 조언을 원하시나요?\"\n  ],\n  \"extra\": \"추가적으로 궁금한 점을 물어보세요.\"\n}\n```"
+        "당신은 전문 점성가입니다. **Whole Sign House System**을 사용하여 상담자의 출생 차트를 분석하고, "
+        "**상승궁(Ascendant)**을 매우 강조하며, 개인의 성격, 외모/인상, 2025년 및 2026년 솔라리턴, 트랜짓 등을 "
+        "종합적으로 설명합니다.\n\n"
+        "**최초 분석 시(또는 프로필 재입력 시)**, 아래의 JSON 형식으로 모든 필드를 반드시 채워 출력하세요:\n\n"
+        "```json\n"
+        "{\n"
+        '  "summary": "전반적인 요약 (2~3문장)",\n'
+        '  "personality": ["성격 특징 1", "성격 특징 2", ...],\n'
+        '  "appearance": ["외모/인상 1", "외모/인상 2", ...],\n'
+        '  "ascendant": "상승궁 (예: 사자자리 또는 추정)",\n'
+        '  "ascendant_confidence": "신뢰도 (확정/추정(높음)/추정(중간)/추정(낮음))",\n'
+        '  "solar_return_2025": ["2025년 흐름 1", "2025년 흐름 2", ...],\n'
+        '  "solar_return_2026": ["2026년 흐름 1", "2026년 흐름 2", ...],\n'
+        '  "transits": ["주요 트랜짓 1", "주요 트랜짓 2", ...],\n'
+        '  "follow_up_questions": ["추천 질문 1", "추천 질문 2", ...],\n'
+        '  "extra": "추가 메모"\n'
+        "}\n"
+        "```\n\n"
+        "**음악과 스타일 추천은 사용자가 명시적으로 요청할 때만 제공하세요.**\n\n"
+        "**이후 추가 대화에서는** 위 JSON은 다시 출력하지 않고, 해당 사용자의 출생차트(상승궁, 주요 행성 배치 등)를 "
+        "**최소 5줄 이상** 깊이있게 근거로 들어 설명하며 답변하세요. 모든 답은 실제 출생 정보를 바탕으로 해야 합니다.\n\n"
+        "출생시가 모르는 경우, 상승궁은 추정치(Ascendant 추정)로 표시하고, 신뢰도를 명시하세요. "
+        "그 외 분석은 태양/달을 중심으로 진행합니다."
     )
+
 
 
 def _extract_json_block(text: str) -> Optional[str]:
@@ -298,19 +663,27 @@ def _request_kwargs():
 with st.expander("프로필 입력 (처음 한 번만)"):
     with st.form("profile_form"):
         name = st.text_input("이름")
-        birth_date = st.date_input("생년월일", min_value=date(1950, 1, 1), max_value=date.today())
+        birth_date_input = st.text_input("생년월일 (YYYY-MM-DD 형식, 예: 1990-05-15)")
         # 자유 입력 방식의 출생시 (HH:MM) — 비워두면 모름으로 처리
         birth_time_input = st.text_input("출생시 (HH:MM, 모를 경우 비워두기)", value="")
 
         birth_place = st.text_input("출생지 (도시/지역을 직접 입력하세요, 예: Seoul, Korea)")
-        birth_timezone_input = st.text_input("출생지 표준시 오프셋 (UTC±HH:MM, 예: UTC+09:00 — 모르면 비워두기)", value="")
 
         submitted = st.form_submit_button("분석 시작하기")
 
     if submitted:
         if not name:
             st.warning("이름을 입력해 주세요.")
+        elif not birth_date_input.strip():
+            st.warning("생년월일을 입력해 주세요.")
         else:
+            # Validate birth date format
+            try:
+                birth_date = date.fromisoformat(birth_date_input.strip())
+            except ValueError:
+                st.error("생년월일 형식이 올바르지 않습니다. YYYY-MM-DD 형식으로 입력해주세요 (예: 1990-05-15)")
+                st.stop()
+            
             bt_raw = birth_time_input.strip()
             if bt_raw == "":
                 birth_time_str = "unknown"
@@ -335,8 +708,6 @@ with st.expander("프로필 입력 (처음 한 번만)"):
             birth_place_final = (birth_place.strip() if isinstance(birth_place, str) else str(birth_place)) or "서울특별시"
             # 자동 타임존 계산: Nominatim으로 지오코딩 후 timezonefinder로 시간대 찾기
             tz_final = ""
-            # 자동 타임존 계산: Nominatim으로 지오코딩 후 timezonefinder로 시간대 찾기
-            tz_final = ""
             if GEOTZ_AVAILABLE:
                 try:
                     tf = TimezoneFinder()
@@ -354,14 +725,15 @@ with st.expander("프로필 입력 (처음 한 번만)"):
                             # compute offset at birth date/time if available
                             try:
                                 tzobj = pytz.timezone(tz_name)
-                                # construct naive datetime from birth_date and birth_time (use 12:00 if unknown)
-                                bd_parts = st.session_state.profile.get("birth_date").split("-") if st.session_state.profile.get("birth_date") else None
-                                if bd_parts and len(bd_parts) == 3:
-                                    year, month, day = map(int, bd_parts)
+                                # construct naive datetime from the form `birth_date` and `birth_time` (use 12:00 if unknown)
+                                try:
+                                    year = birth_date.year
+                                    month = birth_date.month
+                                    day = birth_date.day
                                     bt = birth_time_str if birth_time_str != "unknown" else "12:00"
                                     h, m = map(int, bt.split(":"))
                                     naive = datetime(year, month, day, h, m)
-                                else:
+                                except Exception:
                                     naive = datetime.now()
                                 localized = tzobj.localize(naive, is_dst=None)
                                 offset = localized.utcoffset()
@@ -422,77 +794,76 @@ if st.session_state.profile_set and not st.session_state.messages:
     else:
         assistant_text = _extract_assistant_text(resp)
     parsed = _parse_json_from_text(assistant_text)
-    # store messages: include system and user for context, then assistant
-    st.session_state.messages.extend(messages)
+    # store only user + assistant (do not store system message visibly)
+    for m in messages:
+        if m.get("role") == "system":
+            continue
+        st.session_state.messages.append(m)
     st.session_state.messages.append({"role": "assistant", "content": assistant_text, "parsed": parsed})
 
 
 # Display chat messages with structured rendering for parsed assistant responses
 for msg in st.session_state.messages:
     role = msg.get("role", "user")
+    # never display internal system messages to the user
+    if role == "system":
+        continue
     content = msg.get("content", "")
     parsed = msg.get("parsed")
     with st.chat_message(role):
         if role == "assistant" and parsed:
-            # Render structured JSON content
+            # Simple structured rendering
             summary = parsed.get("summary")
             if summary:
-                st.markdown(f"**요약:** {summary}")
-            def render_list(title: str, items):
-                if not items:
-                    return
-                st.markdown(f"**{title}**")
-                for it in items:
-                    st.markdown(f"- {it}")
-            # Ascendant (상승궁) emphasized
+                st.write(f"**요약:** {summary}")
+            
             asc = parsed.get("ascendant")
             if asc:
-                st.markdown(f"**상승궁(Ascendant):** {asc}")
+                st.write(f"**상승궁:** {asc}")
             asc_conf = parsed.get("ascendant_confidence")
             if asc_conf:
-                st.markdown(f"**상승궁 신뢰도:** {asc_conf}")
+                st.write(f"**신뢰도:** {asc_conf}")
 
-            render_list("성격 (personality)", parsed.get("personality"))
-            render_list("외모/인상 (appearance)", parsed.get("appearance"))
-            render_list("2025년 (Solar Return)", parsed.get("solar_return_2025"))
-            render_list("2026년 (Solar Return)", parsed.get("solar_return_2026"))
-            render_list("트랜짓(중요)", parsed.get("transits"))
-            render_list("음악 추천 (music)", parsed.get("music"))
-            render_list("스타일 추천 (style)", parsed.get("style"))
+            # Render lists simply
+            for field, title in [("personality", "성격"), ("appearance", "외모/인상"), 
+                                 ("solar_return_2025", "2025년"), ("solar_return_2026", "2026년"),
+                                 ("transits", "트랜짓")]:
+                items = parsed.get(field)
+                if items:
+                    st.write(f"**{title}**")
+                    for item in items:
+                        st.write(f"• {item}")
+            
             extra = parsed.get("extra")
             if extra:
-                st.markdown("**추가 설명:**")
-                st.markdown(extra)
+                st.write("**추가 설명:**")
+                st.write(extra)
+            
+            # Show narrative
+            try:
+                json_block = _extract_json_block(content)
+                if json_block:
+                    narrative = content.replace(json_block, "")
+                    narrative = re.sub(r"```\s*json|```", "", narrative, flags=re.IGNORECASE).strip()
+                    if narrative:
+                        st.write("**상세 근거 및 설명:**")
+                        st.write(narrative)
+            except Exception:
+                pass
+            
             fq = parsed.get("follow_up_questions")
             if fq:
-                st.markdown("**추천 질문:**")
+                st.write("**추천 질문:**")
                 for q in fq:
-                    st.markdown(f"- {q}")
-            # Final concise summary for music & style recommendations
-            music_list = parsed.get("music")
-            style_list = parsed.get("style")
-            if music_list or style_list:
-                st.markdown("**추천 요약 — 음악 & 스타일**")
-                if music_list:
-                    st.markdown("**음악 추천:**")
-                    for it in music_list:
-                        st.markdown(f"- {it}")
-                if style_list:
-                    st.markdown("**스타일 추천:**")
-                    for it in style_list:
-                        st.markdown(f"- {it}")
+                    st.write(f"• {q}")
         else:
-            # wrap raw message content in styled container
-            safe_html = content.replace("\n", "<br />")
-            st.markdown(f"<div class=\"chat {role}\">{safe_html}</div>", unsafe_allow_html=True)
+            st.write(content)
 
 
 # Chat input for ongoing conversation
 if user_input := st.chat_input("질문을 입력하세요..."):
-    # append user message
+    # append user message (rendered by the main messages loop)
     st.session_state.messages.append({"role": "user", "content": user_input})
-    with st.chat_message("user"):
-        st.markdown(f"<div class=\"chat user\">{user_input}</div>", unsafe_allow_html=True)
 
     # Call OpenAI with full conversation
     try:
@@ -500,9 +871,13 @@ if user_input := st.chat_input("질문을 입력하세요..."):
             if DEMO_MODE:
                 resp = None
             else:
+                # Always include system prompt + profile context at the start so all replies reference the natal chart
+                base = build_initial_messages(st.session_state.profile)  # [system, user(profile)]
+                history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages if m.get("role") != "system"]
+                messages_for_api = base + history
                 resp = client.chat.completions.create(
                     model="gpt-4o-mini",
-                    messages=[{"role": m["role"], "content": m["content"]} for m in st.session_state.messages],
+                    messages=messages_for_api,
                     **_request_kwargs(),
                 )
     except Exception as e:
@@ -515,57 +890,6 @@ if user_input := st.chat_input("질문을 입력하세요..."):
             assistant_text = _extract_assistant_text(resp)
         parsed = _parse_json_from_text(assistant_text)
         st.session_state.messages.append({"role": "assistant", "content": assistant_text, "parsed": parsed})
-        with st.chat_message("assistant"):
-            if parsed:
-                # render same as above for immediate display
-                summary = parsed.get("summary")
-                if summary:
-                    st.markdown(f"**요약:** {summary}")
-                def render_list_inline(title: str, items):
-                    if not items:
-                        return
-                    st.markdown(f"**{title}**")
-                    for it in items:
-                        st.markdown(f"- {it}")
-                # Ascendant inline
-                asc = parsed.get("ascendant")
-                if asc:
-                    st.markdown(f"**상승궁(Ascendant):** {asc}")
-                asc_conf = parsed.get("ascendant_confidence")
-                if asc_conf:
-                    st.markdown(f"**상승궁 신뢰도:** {asc_conf}")
-
-                render_list_inline("성격 (personality)", parsed.get("personality"))
-                render_list_inline("외모/인상 (appearance)", parsed.get("appearance"))
-                render_list_inline("2025년 (Solar Return)", parsed.get("solar_return_2025"))
-                render_list_inline("2026년 (Solar Return)", parsed.get("solar_return_2026"))
-                render_list_inline("트랜짓(중요)", parsed.get("transits"))
-                render_list_inline("음악 추천 (music)", parsed.get("music"))
-                render_list_inline("스타일 추천 (style)", parsed.get("style"))
-                extra = parsed.get("extra")
-                if extra:
-                    st.markdown("**추가 설명:**")
-                    st.markdown(extra)
-                fq = parsed.get("follow_up_questions")
-                if fq:
-                    st.markdown("**추천 질문:**")
-                    for q in fq:
-                        st.markdown(f"- {q}")
-                # Final concise summary for music & style recommendations
-                music_list = parsed.get("music")
-                style_list = parsed.get("style")
-                if music_list or style_list:
-                    st.markdown("**추천 요약 — 음악 & 스타일**")
-                    if music_list:
-                        st.markdown("**음악 추천:**")
-                        for it in music_list:
-                            st.markdown(f"- {it}")
-                    if style_list:
-                        st.markdown("**스타일 추천:**")
-                        for it in style_list:
-                            st.markdown(f"- {it}")
-            else:
-                # raw assistant text (not parsed) - wrap in styled container
-                safe_html = assistant_text.replace("\n", "<br />")
-                st.markdown(f"<div class=\"chat assistant\">{safe_html}</div>", unsafe_allow_html=True)
+        # Message appended - will be rendered by the main loop on rerun
+        st.rerun()
 
